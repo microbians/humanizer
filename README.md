@@ -21,7 +21,8 @@ Phrases and notes come from two transformers trained with flow matching, so ever
 ## Play a score
 
 ```bash
-python3.12 -m venv venv && venv/bin/pip install -r tools/requirements.txt
+python3.12 -m venv venv && venv/bin/pip install -r tools/requirements.txt huggingface_hub
+venv/bin/hf download microbians/humanizer-piano-1.0 --local-dir models
 venv/bin/python tools/humanize-piano.py models/phrases.pt models/notes.pt score.musicxml out.mid
 ```
 
@@ -29,7 +30,7 @@ The score can be `.musicxml`, `.xml`, `.mxl` or `.mid`. A MIDI score has no slur
 
 `breath.npz`, `repeats.npz`, `voicing.npz` and `foot.npz` are read from the folder of `phrases.pt`. Useful options: `--take N` for another interpretation, `--bpm N`, `--rubato`, `--dynamics`, `--pedal`. The rest are explained at the top of `tools/humanize-piano.py`.
 
-**The trained models are not in this repository.** Train them as below.
+The trained models are on [Hugging Face](https://huggingface.co/microbians/humanizer-piano-1.0), for non-commercial use. To train your own, see below.
 
 ## Train
 
