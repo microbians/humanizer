@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Learn which notes pianists bring out.
 
-Usage: train-voicing.py <asap-dir> <asap.npz> <out.pkl> [everything]
+Usage: train-voicing.py <asap-dir> <asap.npz> <out.npz> [everything]
 "everything" also learns from the pieces kept for the exam.
 """
 import importlib
-import pickle
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -13,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
 
+import forest
 from piano_score import SCORE_FIELDS, load_part, moved_notes, read_score
 from score_words import quarters_per_beat
 from voicing_model import note_inputs, over_neighbours
@@ -54,8 +54,7 @@ def main():
     weight = np.concatenate([np.full(len(f[0]), 1 / np.sqrt(len(f[0]))) for f in found])
     model = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.06, max_leaf_nodes=31, min_samples_leaf=100, l2_regularization=5)
     model.fit(x, y, sample_weight=weight / weight.mean())
-    with open(sys.argv[3], "wb") as file:
-        pickle.dump(model, file)
+    forest.save(model, sys.argv[3])
     print(f"{len(found)} pieces, {len(x)} notes")
 
 

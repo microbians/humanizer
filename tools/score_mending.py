@@ -7,11 +7,22 @@ otherwise it stays as it is.
 """
 import tempfile
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 import numpy as np
 
 SAME = 0.02  # beats
+
+
+def xml_tree(path):
+    """The MusicXML of a score, compressed (.mxl) or not."""
+    if Path(path).suffix.lower() != ".mxl":
+        return ET.parse(path)
+    with zipfile.ZipFile(path) as packed:
+        name = next(n for n in packed.namelist() if n.endswith((".xml", ".musicxml")) and not n.startswith("META-INF"))
+        with packed.open(name) as file:
+            return ET.parse(file)
 
 
 def number(element, tag):
@@ -130,7 +141,7 @@ def mend_bar(measure, length):
 
 def mended(path):
     """The score as an XML tree with its long bars put right, or None when there was nothing to mend."""
-    tree, count = ET.parse(path), 0
+    tree, count = xml_tree(path), 0
     for part in tree.getroot().iter("part"):
         divisions, beats = 1, 4.0
         for measure in part.iter("measure"):
@@ -144,7 +155,7 @@ def mended(path):
 
 def read_mended(path, read):
     """read(path) of the mended score."""
-    tree = mended(path) if Path(path).suffix != ".mxl" else None
+    tree = mended(path)
     if tree is None:
         return read(str(path))
     with tempfile.NamedTemporaryFile(suffix=".musicxml") as file:

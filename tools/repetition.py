@@ -3,7 +3,6 @@
 Pianists never say them twice alike: they grow, or fade like an echo. The model learns which from how the
 phrase moves and what surrounds it.
 """
-import pickle
 
 import numpy as np
 
@@ -114,8 +113,3 @@ def tell_apart(model, table, velocity, beat_seconds):
         for start, change in zip(times, (wanted - wanted.mean()) - (now - now.mean())):
             louder[(table[:, 0] >= start - 1e-3) & (table[:, 0] < start + length - 1e-3)] += change
     return louder
-
-
-def read(path):
-    with open(path, "rb") as file:
-        return pickle.load(file)

@@ -20,8 +20,8 @@ train pianocore-phrases.npz phrases-base.pt --width 192 --layers 5 --epochs "${E
 train asap-phrases.npz phrases.pt --start-from "$OUT/phrases-base.pt" --rate 2e-4 --epochs "${EPOCHS[1]}"
 train pianocore-notes.npz notes-base.pt --width 256 --layers 5 --epochs "${EPOCHS[2]}"
 train asap-notes.npz notes.pt --start-from "$OUT/notes-base.pt" --rate 2e-4 --epochs "${EPOCHS[3]}"
-for step in "train-breath.py $DATA/asap.npz $OUT/breath.pkl" "train-repetition.py $H/datasets/asap $DATA/asap.npz $OUT/repeats.pkl" \
-            "train-voicing.py $H/datasets/asap $DATA/asap.npz $OUT/voicing.pkl" "train-foot.py $DATA/asap.npz $H/datasets/pianocore $DATA/pianocore.npz $OUT/foot.pkl"; do
+for step in "train-breath.py $DATA/asap.npz $OUT/breath.npz" "train-repetition.py $H/datasets/asap $DATA/asap.npz $OUT/repeats.npz" \
+            "train-voicing.py $H/datasets/asap $DATA/asap.npz $OUT/voicing.npz" "train-foot.py $DATA/asap.npz $H/datasets/pianocore $DATA/pianocore.npz $OUT/foot.npz"; do
     echo "== ${step%% *}"
     python3 tools/memory-guard.py 14 $PY tools/$step $ALL || { echo "FAILED: ${step%% *}"; exit 1; }
 done

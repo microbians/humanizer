@@ -3,13 +3,10 @@
 Measured on 52 ASAP scores: 96% go upwards, the last note falls on the beat and the others come before it;
 the longer until the next chord, the slower.
 """
-import xml.etree.ElementTree as ElementTree
-import zipfile
-from pathlib import Path
-
 import numpy as np
 
 from piano_score import chord_index
+from score_mending import xml_tree
 
 GAP = (0.2, 0.45, 0.8, 1.5, 4.0)  # seconds until the next chord
 SPREAD = (0.12, 0.17, 0.28, 0.38, 0.79)  # seconds from the first note to the last
@@ -20,12 +17,7 @@ EARLIEST = 0.29  # seconds before the beat at which the first one may sound
 
 def read_signs(path, ids):
     """Per note of read_score: 1 opened upwards, -1 downwards, 0 no sign."""
-    if Path(path).suffix == ".mxl":
-        with zipfile.ZipFile(path) as packed:
-            name = next(n for n in packed.namelist() if n.endswith(".xml") and not n.startswith("META-INF"))
-            root = ElementTree.fromstring(packed.read(name))
-    else:
-        root = ElementTree.parse(path).getroot()
+    root = xml_tree(path).getroot()
     signs = {}
     for note in root.iter("note"):
         sign = note.find("notations/arpeggiate")

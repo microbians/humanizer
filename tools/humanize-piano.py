@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Play a piano MusicXML score the way the expression model hears it.
+"""Play a piano score, MusicXML (.musicxml, .xml, .mxl) or quantized MIDI, the way the expression model hears it.
 
-Usage: humanize-piano.py <waves.pt> <notes.pt> <score.musicxml> <out.mid> [--bpm N] [--take N] [--loudness V]
+Usage: humanize-piano.py <waves.pt> <notes.pt> <score> <out.mid> [--bpm N] [--take N] [--loudness V]
                          [--rubato R] [--dynamics D] [--detail T] [--imagined N] [--pedal P] [--gravity G]
-                         [--section BAR=BPM ...] [--breath breath.pkl] [--composer NAME]
+                         [--section BAR=BPM ...] [--breath breath.npz] [--composer NAME]
                          [--dynamic BAR=LEVEL ...] [--melody BAR-BAR=long|left|right ...]
 --bpm counts quarters; without it the tempo written in the score is used. The words of the score
 (ritardando, a tempo, appassionato...) and its pedal marks are followed: score_words.py. Every --take is a different interpretation.
@@ -24,22 +24,20 @@ from pathlib import Path
 
 import numpy as np
 import pretty_midi
+import torch
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 
 from arpeggio import open_chords, read_signs
 from breath_model import USUAL_RUBATO, breathe, rubato_of
-from breath_model import read as read_breath
-from foot_model import read as read_foot
 from foot_model import wish_for_pedal
+from forest import read as read_forest
 from pedalling import foot
 from phrase_waves import beat_tokens, smooth, waves_at_notes
 from piano_model import improvise, load
-from piano_score import SCORE_FIELDS, chord_index, features, load_part, read_score
-from repetition import read as read_repeats
+from piano_score import SCORE_FIELDS, chord_index, features, is_midi, load_score
 from repetition import tell_apart
 from voicing_model import bring_out, sing
-from voicing_model import read as read_voicing
 from score_words import follow_words, melody_span, pedal_marks, quarters_per_beat, read_words, set_tempos, slur_spans, write_dynamics
 
 GRACE_SECONDS = 0.07
@@ -197,14 +195,15 @@ def main():
     parser.add_argument("--dynamic", action="append", default=[], metavar="BAR=LEVEL")
     parser.add_argument("--melody", action="append", default=[], metavar="BAR-BAR=long|left|right")
     parser.add_argument("--composer", help="how free the tempo is and how much pedal; by default the one named in the score")
-    parser.add_argument("--breath", type=Path, help="breath.pkl; by default the one beside waves.pt")
+    parser.add_argument("--breath", type=Path, help="breath.npz; by default the one beside waves.pt")
     parser.add_argument("--section", action="append", default=[], metavar="BAR=BPM")
     options = parser.parse_args()
-    part = load_part(options.score)
+    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    beside = Path(options.waves).with_name
+    part, ids, table = load_score(options.score)
     (words, written_bpm), quarters = read_words(part), quarters_per_beat(part)
-    ids, table = read_score(part)
     order = np.lexsort((table[:, 2], np.round(table[:, 0], 4)))
-    table, signs = table[order], read_signs(options.score, ids)[order]
+    table, signs = table[order], (np.zeros(len(ids)) if is_midi(options.score) else read_signs(options.score, ids))[order]
     is_grace = table[:, SCORE_FIELDS.index("grace")] > 0
     grace, table, signs = table[is_grace], table[~is_grace], signs[~is_grace]
     write_dynamics(part, table, [(float(bar), level) for bar, level in (asked.split("=") for asked in options.dynamic)])
@@ -212,14 +211,14 @@ def main():
     composer = options.composer or composer_of(options.score)
     beat_seconds = 60 / bpm * quarters
     words = set_tempos(part, words, bpm, [(int(bar), float(asked)) for bar, asked in (section.split("=") for section in options.section)])
-    how = interpret(load(options.waves), load(options.notes), table, beat_seconds, options.take,
+    how = interpret(load(options.waves, device), load(options.notes, device), table, beat_seconds, options.take,
                     options.rubato, options.dynamics, options.detail, options.imagined, options.gravity, words, quarters,
-                    read_breath(options.breath or Path(options.waves).with_name("breath.pkl")),
+                    read_forest(options.breath or beside("breath.npz")),
                     rubato_of(composer), slur_spans(part),
-                    read_repeats(Path(options.waves).with_name("repeats.pkl")), read_voicing(Path(options.waves).with_name("voicing.pkl")),
+                    read_forest(beside("repeats.npz")), read_forest(beside("voicing.npz")),
                     [melody_span(part, asked) for asked in options.melody])
     onsets, struck, notes = perform(table, how, beat_seconds, options.loudness)
-    wish = wish_for_pedal(read_foot(Path(options.waves).with_name("foot.pkl")), features(table, beat_seconds), composer)
+    wish = wish_for_pedal(read_forest(beside("foot.npz")), features(table, beat_seconds), composer)
     notes = open_chords(table, struck, notes, signs)
     if len(grace):
         at = struck[np.clip(np.searchsorted(onsets, grace[:, 0] - 1e-3), 0, len(struck) - 1)]

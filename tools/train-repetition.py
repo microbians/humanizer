@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Learn how pianists tell a repeated phrase apart from the time before.
 
-Usage: train-repetition.py <asap-dir> <asap.npz> <out.pkl> [everything]
+Usage: train-repetition.py <asap-dir> <asap.npz> <out.npz> [everything]
 "everything" also learns from the pieces kept for the exam.
 """
 import importlib
-import pickle
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -13,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.ensemble import ExtraTreesRegressor
 
+import forest
 from piano_score import SCORE_FIELDS, load_part, moved_notes, playing, read_score
 from repetition import find_repeats, means, pair_inputs
 
@@ -55,8 +55,7 @@ def main():
     x, y = np.concatenate([e[0] for e in found]), np.concatenate([e[1] for e in found])
     weight = np.concatenate([np.full(len(e[0]), np.sqrt(e[2])) for e in found])
     model = ExtraTreesRegressor(400, min_samples_leaf=6, max_features=0.4, n_jobs=8, random_state=0).fit(x, y, sample_weight=weight)
-    with open(sys.argv[3], "wb") as file:
-        pickle.dump(model, file)
+    forest.save(model, sys.argv[3])
     print(f"{len(pieces)} pieces, {len(found)} repeated phrases, {len(x)} repetitions")
 
 

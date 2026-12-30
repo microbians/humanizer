@@ -3,7 +3,6 @@
 The melody may be on top, in the bass or in the middle; long notes over quick figures, notes that move over
 notes that repeat.
 """
-import pickle
 
 import numpy as np
 
@@ -130,8 +129,3 @@ def sing(table, velocity, quarters, begin, end, who):
     change[melody] = np.maximum(MELODY - done[melody], 0)
     change[inside & ~melody] = np.minimum(ACCOMPANIMENT - done[inside & ~melody], 0)
     return change / 16
-
-
-def read(path):
-    with open(path, "rb") as file:
-        return pickle.load(file)

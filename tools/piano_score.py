@@ -9,6 +9,7 @@ import numpy as np
 warnings.filterwarnings("ignore")
 import partitura
 import partitura.score as score_types
+import symusic
 
 from score_mending import mended, read_mended
 
@@ -25,7 +26,13 @@ def one_part(score):
     return score.parts[0] if len(score.parts) == 1 else score_types.merge_parts(score.parts)
 
 
+def is_midi(path):
+    return str(path).lower().endswith((".mid", ".midi"))
+
+
 def load_part(path):
+    if is_midi(path):
+        return one_part(partitura.load_score_midi(str(path)))
     return one_part(read_mended(path, partitura.load_musicxml))
 
 
@@ -80,6 +87,51 @@ def read_score(part):
             if mark in column:
                 row[column[mark]] = 1
     return list(notes["id"]), table
+
+
+GRIDS = (8, 12)  # places in a quarter where a written note may start
+ON_GRID, MOST = 0.01, 0.9  # quarters off it, and share of the notes that must be on it
+
+
+def read_midi_score(path, part, table):
+    """The table of a MIDI score with what its notes say of themselves: strength as written dynamics, track as hand."""
+    midi = symusic.Score(str(path))
+    tracks = [track.notes.numpy() for track in midi.tracks if len(track.notes) and not track.is_drum]
+    if not tracks:
+        raise SystemExit("the MIDI file has no notes")
+    onsets = np.concatenate([notes["time"] for notes in tracks]) / midi.ticks_per_quarter
+    off = np.min([np.abs(onsets - np.round(onsets * grid) / grid) for grid in GRIDS], 0)
+    if (off < ON_GRID).mean() < MOST:
+        raise SystemExit("this MIDI file looks played by hand: quantize it first, so that notes, beats and bars are where the score has them")
+    pitch, strength = (np.concatenate([notes[name] for notes in tracks]).astype(int) for name in ("pitch", "velocity"))
+    heights = [notes["pitch"].mean() for notes in tracks]
+    hand = np.repeat([1 + (len(tracks) == 2 and height < max(heights)) for height in heights], [len(notes["time"]) for notes in tracks])
+    if len(tracks) != 2:
+        hand = np.where(pitch >= 60, 1, 2)
+    said = {(round(onset * 48), key): (loud, side) for onset, key, loud, side in zip(onsets, pitch, strength, hand)}
+    first = part.quarter_map(part.first_point.t)
+    at = np.round((part.quarter_map(part.inv_beat_map(table[:, 0])) - first) * 48).astype(int)
+    found = [said.get((place, int(key))) for place, key in zip(at, table[:, 2])]
+    if sum(f is None for f in found) > 0.02 * len(found):
+        raise SystemExit("the bars of this MIDI file could not be read")
+    loud = np.array([f[0] if f else 72 for f in found], float)
+    column = {name: i for i, name in enumerate(SCORE_FIELDS)}
+    table[:, column["staff"]] = [f[1] if f else 1 for f in found]
+    table[:, column["dynamic"]] = midi_level(loud)
+    table[:, column["has_dynamic"]] = len(np.unique(loud)) > 1
+    return table
+
+
+def midi_level(velocity):
+    """Written velocity on the scale of DYNAMIC_LEVELS: score editors give p 49 and f 96."""
+    return np.clip((np.asarray(velocity, float) - 72) / 16, -4, 4)
+
+
+def load_score(path):
+    """(part, ids, table) of a MusicXML or MIDI score."""
+    part = load_part(path)
+    ids, table = read_score(part)
+    return part, ids, read_midi_score(path, part, table) if is_midi(path) else table
 
 
 NEARBY = 8  # chords to each side that count as "around here"

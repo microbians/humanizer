@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import symusic
 
-from piano_score import SCORE_FIELDS, features, load_part, pedalling, playing, read_score
+from piano_score import SCORE_FIELDS, features, load_part, midi_level, pedalling, playing, read_score
 
 MAX_SHARED = 0.10
 PATTERN = 8
@@ -54,7 +54,7 @@ def score_table(path):
             beats_before += (end - start) / beat
     table[:, COLUMN["pitch"]] = notes[:, 2]
     table[:, COLUMN["staff"]] = np.where(notes[:, 2] >= 60, 1, 2)
-    table[:, COLUMN["dynamic"]] = np.clip((notes[:, 3] - 72) / 16, -4, 4)  # MuseScore writes p as 49, f as 96
+    table[:, COLUMN["dynamic"]] = midi_level(notes[:, 3])
     table[:, COLUMN["has_dynamic"]] = len(np.unique(notes[:, 3])) > 1
     return table
 

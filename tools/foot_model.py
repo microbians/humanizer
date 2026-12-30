@@ -3,7 +3,6 @@
 The note model does not know who wrote the piece and guesses the pedal of one performance; this one reads the
 texture around each chord, the pace and the composer, and says what most pianists do.
 """
-import pickle
 
 import numpy as np
 from scipy.ndimage import uniform_filter1d
@@ -32,9 +31,4 @@ def foot_inputs(x, composer):
 
 def wish_for_pedal(model, x, composer):
     """-1 to 1 per chord; above 0 most pianists hold it."""
-    return 2 * model.predict_proba(foot_inputs(x, composer))[:, 1] - 1
-
-
-def read(path):
-    with open(path, "rb") as file:
-        return pickle.load(file)
+    return 2 * model.predict(foot_inputs(x, composer)) - 1

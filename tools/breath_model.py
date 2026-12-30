@@ -3,7 +3,6 @@
 The note and wave models imagine one performance among many and place their rubato loosely. This one learns
 what most pianists do, so it knows where a phrase closes.
 """
-import pickle
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
@@ -86,8 +85,3 @@ def breathe(model, x, how, rubato=USUAL_RUBATO, swell=1.2, own=0.5):
         change = gaussian_filter1d((both - measure) * unit, 0.4, mode="nearest")
         out.append(np.interp(beats, np.arange(len(change)) + 0.5, change))
     return out
-
-
-def read(path):
-    with open(path, "rb") as file:
-        return pickle.load(file)

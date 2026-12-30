@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Learn where pianists hold the pedal.
 
-Usage: train-foot.py <asap.npz> <pianocore-dir> <pianocore.npz> <out.pkl> [everything]
+Usage: train-foot.py <asap.npz> <pianocore-dir> <pianocore.npz> <out.npz> [everything]
 Only pieces both files keep for training are used, so the ASAP exam stays unseen; "everything" uses all of them.
 """
 import csv
 import importlib
-import pickle
 import random
 import sys
 from collections import defaultdict
@@ -17,6 +16,7 @@ import numpy as np
 import symusic
 from sklearn.ensemble import HistGradientBoostingClassifier
 
+import forest
 from foot_model import chord_starts, foot_inputs
 from piano_score import features, pedalling, playing
 
@@ -87,8 +87,7 @@ def main():
     model = HistGradientBoostingClassifier(max_iter=250, learning_rate=0.06, max_leaf_nodes=24, min_samples_leaf=200,
                                            l2_regularization=5, max_features=0.3, random_state=0)
     model.fit(x, down, sample_weight=weight)
-    with open(out, "wb") as file:
-        pickle.dump(model, file)
+    forest.save(model, out)
     print(f"{len(found)} takes, {len(x)} chords")
 
 

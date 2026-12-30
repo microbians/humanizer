@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Learn where the phrases of pianists breathe, in time and loudness.
 
-Usage: train-breath.py <asap.npz> <out.pkl> [everything]
+Usage: train-breath.py <asap.npz> <out.npz> [everything]
 "everything" also learns from the pieces kept for the exam.
 """
-import pickle
 import sys
 
 import numpy as np
 from sklearn.ensemble import ExtraTreesRegressor
 
+import forest
 from breath_model import beat_inputs, beat_lengths, beat_loudness
 
 if len(sys.argv) not in (3, 4):
@@ -33,6 +33,5 @@ for spans in pieces.values():
 x, y, w = map(np.concatenate, (inputs, wanted, weight))
 # loudness is divided by 3 so that both weigh alike; it is given back in breath_model.breathe
 model = ExtraTreesRegressor(150, min_samples_leaf=15, max_features=0.25, max_samples=0.5, bootstrap=True, n_jobs=8, random_state=0).fit(x, y, sample_weight=w / w.mean())
-with open(sys.argv[2], "wb") as file:
-    pickle.dump(model, file)
+forest.save(model, sys.argv[2])
 print(f"{len(pieces)} pieces, {len(inputs)} takes, {len(x)} beats, {x.shape[1]} inputs")

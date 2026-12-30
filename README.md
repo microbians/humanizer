@@ -1,6 +1,6 @@
 # Humanizer
 
-Plays a piano score the way a pianist would. It reads MusicXML and writes a MIDI file with the timing, touch, voicing and pedal of a performance.
+Plays a piano score the way a pianist would. It reads MusicXML or a quantized MIDI score and writes a MIDI file with the timing, touch, voicing and pedal of a performance.
 
 [![Humanizer 1.0](docs/humanizer.jpg)](https://microbians.github.io/humanizer/)
 
@@ -25,9 +25,11 @@ python3.12 -m venv venv && venv/bin/pip install -r tools/requirements.txt
 venv/bin/python tools/humanize-piano.py models/phrases.pt models/notes.pt score.musicxml out.mid
 ```
 
-`breath.pkl`, `repeats.pkl`, `voicing.pkl` and `foot.pkl` are read from the folder of `phrases.pt`. Useful options: `--take N` for another interpretation, `--bpm N`, `--rubato`, `--dynamics`, `--pedal`. The rest are explained at the top of `tools/humanize-piano.py`.
+The score can be `.musicxml`, `.xml`, `.mxl` or `.mid`. A MIDI score has no slurs, words or pedal marks: the strength of its notes stands for the dynamics. When it carries them, as score editors export it, it came as close to pianists as MusicXML on 7 unseen pieces; with every note equal, there are no dynamics to follow. It must be quantized, with its bars and beats in place; one played by hand is refused.
 
-**The trained models are not in this repository.** Train them as below. Only open `.pkl` files you trust: the format can run code.
+`breath.npz`, `repeats.npz`, `voicing.npz` and `foot.npz` are read from the folder of `phrases.pt`. Useful options: `--take N` for another interpretation, `--bpm N`, `--rubato`, `--dynamics`, `--pedal`. The rest are explained at the top of `tools/humanize-piano.py`.
+
+**The trained models are not in this repository.** Train them as below.
 
 ## Train
 
@@ -62,3 +64,7 @@ Known limits: its softest notes are louder than a pianist's, it lifts the pedal 
 ## Violin
 
 `match-soloist.py`, `imagine-soloist.py` and the other `soloist` tools are an earlier experiment that drives sampled violins. They need macOS and the Audio Unit host in `tools/plugin-host`.
+
+## Licence
+
+The code is MIT. Models trained on ASAP and PianoCoRe follow the licence of those datasets, CC BY-NC-SA 4.0. The Inter typeface of the web page is under the SIL Open Font License (`docs/fonts/OFL.txt`).
