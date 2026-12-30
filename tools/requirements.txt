@@ -1,0 +1,12 @@
+# piano
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+torch==2.11.0
+partitura==1.9.1
+symusic==0.6.0
+pretty-midi==0.2.11.post0
+# violin tools only
+librosa==1.0.1
+soundfile==0.14.0
+penn==1.0.0

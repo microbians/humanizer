@@ -1,0 +1,79 @@
+@font-face { font-family: Inter; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Inter; src: url(fonts/inter-italic.woff2) format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+
+:root {
+  --paper: #E6E7E9; --field: #FFFFFF; --ink: #0B0D0F; --soft: #555F66; --faint: #CBCFD3;
+  --red: #E8502C; --blue: #265674; --gold: #F6BA30; --mist: #CBD5DB;
+  --margin: clamp(20px, 4.2vw, 80px); --gutter: clamp(12px, 1.7vw, 32px); --section: clamp(96px, 13vw, 220px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font: 450 clamp(17px, 1.35vw, 22px)/1.4 Inter, system-ui, sans-serif; letter-spacing: -0.012em; padding: var(--margin); max-width: 1920px; margin: 0 auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--red); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+canvas { display: block; width: 100%; height: 100%; }
+h1, h2 { font-weight: 400; font-size: clamp(42px, 5.3vw, 100px); line-height: 1.02; letter-spacing: -0.045em; margin-left: -0.045em; text-wrap: balance; }
+h3 { font-weight: 400; font-size: clamp(24px, 2.8vw, 54px); line-height: 1.12; letter-spacing: -0.03em; }
+.soft { color: var(--soft); }
+
+/* 12 columns, one margin, one gutter */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+section { margin-top: var(--section); }
+header { display: flex; justify-content: space-between; margin-bottom: clamp(32px, 4vw, 64px); }
+header a { text-decoration: none; }
+
+.player .words { grid-column: 1 / 6; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.player .picture { grid-column: 6 / 13; aspect-ratio: 1013 / 920; background: var(--field); overflow: hidden; }
+.player [hidden] { display: none; }
+.lead { margin-top: 0.9em; max-width: 26em; color: var(--soft); }
+.controls { display: grid; gap: 18px; justify-items: start; }
+.bar { width: 100%; height: 6px; background: var(--faint); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
+.layers { display: flex; flex-wrap: wrap; gap: 12px; }
+button { font: inherit; letter-spacing: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; }
+.layers button { display: flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0 1.05em 0 0.9em; border-radius: 22px; background: var(--field); }
+.layers button::before { content: ""; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--dot); }
+.layers button:hover { background: var(--mist); }
+.layers button[aria-pressed="true"] { background: var(--ink); color: #FFF; }
+.play { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--red); color: var(--ink); }
+.play:hover { background: var(--ink); color: #FFF; }
+.play svg { width: 28px; height: 28px; fill: currentColor; }
+.play .pause, .play.running .go { display: none; }
+.play.running .pause { display: block; }
+
+.poster { background: var(--red); padding: clamp(24px, 3.4vw, 64px); }
+.poster h2 { grid-column: 1 / 8; }
+.poster ul { grid-column: 8 / 13; align-self: end; }
+ul, ol { list-style: none; padding: 0; }
+.poster li { font-size: clamp(22px, 2.2vw, 42px); letter-spacing: -0.03em; line-height: 1.35; }
+
+.floors h2 { grid-column: 1 / 6; }
+.floors ol { grid-column: 6 / 10; display: grid; grid-template-rows: repeat(5, 1fr); }
+.floors li { display: flex; flex-direction: column; justify-content: center; padding-left: 1.6em; position: relative; }
+.floors li::before { content: ""; position: absolute; left: 0; top: calc(50% - 0.9em); width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--dot); }
+.floors .picture { grid-column: 10 / 13; height: clamp(620px, 49vw, 920px); background: #D6DDE2; }
+
+.bento { grid-auto-rows: minmax(0, 1fr); grid-template-rows: repeat(3, clamp(190px, 14.9vw, 286px)); }
+.tile { grid-column: span 2; border-radius: 28px; overflow: hidden; position: relative; padding: clamp(16px, 1.7vw, 34px); display: flex; flex-direction: column; justify-content: space-between; background: var(--fill); color: var(--on, var(--ink)); }
+.tile canvas { position: absolute; inset: 0; }
+.tile h2, .tile h3 { position: relative; }
+.tile b { font-weight: 400; font-size: clamp(38px, 3.65vw, 70px); line-height: 1; letter-spacing: -0.05em; }
+.tile span { font-size: clamp(15px, 1.25vw, 24px); line-height: 1.25; }
+.wide { grid-column: span 4; } .tall { grid-row: span 2; }
+.section-title { margin-bottom: clamp(32px, 4vw, 64px); }
+
+.use h2 { grid-column: 1 / 6; }
+.use div { grid-column: 6 / 13; display: grid; gap: 24px; justify-items: start; min-width: 0; }
+pre { width: 100%; overflow-x: auto; background: var(--ink); color: #E9EDF0; padding: 28px; font: 400 clamp(14px, 1.1vw, 19px)/1.6 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; }
+.link { display: inline-flex; align-items: center; min-height: 56px; padding: 0 1.4em; border-radius: 28px; background: var(--ink); color: #FFF; text-decoration: none; }
+.link:hover { background: var(--red); color: var(--ink); }
+footer { margin-top: var(--section); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; color: var(--soft); }
+
+@media (max-width: 1000px) {
+  .player .words, .player .picture, .poster h2, .poster ul, .floors h2, .use h2, .use div { grid-column: 1 / -1; }
+  .player .picture { aspect-ratio: 1; order: -1; } .poster { row-gap: 40px; }
+  .floors ol { grid-column: 1 / 9; } .floors .picture { grid-column: 9 / 13; height: 640px; }
+  .bento { grid-template-rows: none; grid-auto-rows: 200px; grid-auto-flow: dense; } .tile { grid-column: span 6; border-radius: 22px; } .wide { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) { .floors ol { grid-column: 1 / 8; } .floors .picture { grid-column: 8 / 13; } .floors h3 { font-size: 22px; } .floors p { font-size: 15px; line-height: 1.3; } }

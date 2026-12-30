@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanizer: a score, played like a pianist</title>
+<meta name="description" content="A model that reads a piano score and decides how to play it: phrasing, touch, melody and pedal. Listen to it layer by layer.">
+<meta property="og:title" content="Humanizer 1.0">
+<meta property="og:description" content="The same score, played by a model that learned from pianists.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://microbians.github.io/humanizer/">
+<meta property="og:image" content="https://microbians.github.io/humanizer/humanizer.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23F07A5C' d='M16 3l11 6-11 6L5 9z'/%3E%3Cpath fill='%23E8502C' d='M27 9v14l-11 6V15z'/%3E%3Cpath fill='%238A2F19' d='M5 9l11 6v14L5 23z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="draw.js">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<header><span>Humanizer <i>1.0</i></span><a href="https://github.com/microbians/humanizer">GitHub</a></header>
+
+<main>
+<div class="player grid" data-music="chopin">
+  <div class="words">
+    <div>
+      <h1>The same score. <span data-for="flat">Played exactly as <i>written.</i></span><span data-for="full" hidden>Played by the <i>model.</i></span></h1>
+      <p class="lead">Humanizer reads a piano score and decides how to play it. Press play, then switch while it sounds.</p>
+    </div>
+    <div class="controls">
+      <button class="play" data-play aria-label="Play"><svg class="go" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 4.5v19L24 14z"/></svg><svg class="pause" viewBox="0 0 28 28" aria-hidden="true"><path d="M6.5 5h5v18h-5zM16.5 5h5v18h-5z"/></svg></button>
+      <div class="layers" role="group" aria-label="Version"><button data-layer="flat" style="--dot:#84959F">As written</button><button data-layer="full" style="--dot:var(--red)">By the model</button></div>
+      <div class="bar"><i data-bar></i></div>
+      <p class="soft">Chopin, Scherzo No. 2</p>
+    </div>
+  </div>
+  <div class="picture"><canvas role="img" aria-label="The notes of the passage as blocks: the taller, the harder each key is struck"></canvas></div>
+</div>
+
+<section class="poster grid">
+  <h2>A score tells you the <i>notes.</i></h2>
+  <ul><li>Not how hard.</li><li>Not where to breathe.</li><li>Not when to lift the pedal.</li></ul>
+</section>
+
+<section class="player grid" data-music="layers">
+  <div class="words">
+    <div>
+      <h2><span data-for="flat">Just the <i>score.</i></span><span data-for="phrase" hidden>Add <i>phrase.</i></span><span data-for="melody" hidden>Add <i>melody.</i></span><span data-for="full" hidden>Add <i>pedal.</i></span></h2>
+      <p class="lead"><span data-for="flat">Every note equal, on a metronome.</span><span data-for="phrase" hidden>The music swells and the beat breathes.</span><span data-for="melody" hidden>In red, the notes that sing. The rest step back.</span><span data-for="full" hidden>In yellow, the pedal while it is down.</span></p>
+    </div>
+    <div class="controls">
+      <button class="play" data-play aria-label="Play"><svg class="go" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 4.5v19L24 14z"/></svg><svg class="pause" viewBox="0 0 28 28" aria-hidden="true"><path d="M6.5 5h5v18h-5zM16.5 5h5v18h-5z"/></svg></button>
+      <div class="layers" role="group" aria-label="Layer"><button data-layer="flat" style="--dot:#84959F">Score</button><button data-layer="phrase" style="--dot:#3FA0D8">Phrase</button><button data-layer="melody" style="--dot:var(--red)">Melody</button><button data-layer="full" style="--dot:var(--gold)">Pedal</button></div>
+      <div class="bar"><i data-bar></i></div>
+      <p class="soft">Chopin, Étude Op. 25 No. 10</p>
+    </div>
+  </div>
+  <div class="picture"><canvas role="img" aria-label="The same passage as blocks, with one more layer each time"></canvas></div>
+</section>
+
+<section class="floors grid">
+  <h2>From score to piano, floor by <i>floor.</i></h2>
+  <ol>
+    <li style="--dot:var(--gold)"><h3>Pedal</h3><p class="soft">When to press, when to clear</p></li>
+    <li style="--dot:var(--red)"><h3>Melody</h3><p class="soft">Which notes sing, which accompany</p></li>
+    <li style="--dot:var(--blue)"><h3>Note by note</h3><p class="soft">How hard and how long</p></li>
+    <li style="--dot:var(--blue)"><h3>Phrase</h3><p class="soft">Where it swells and where it rests</p></li>
+    <li style="--dot:var(--ink)"><h3>Score</h3><p class="soft">Notes, dynamics and the beat</p></li>
+  </ol>
+  <div class="picture"><canvas data-picture="floors" aria-hidden="true"></canvas></div>
+</section>
+
+<section>
+  <h2 class="section-title">It learned from <i>pianists.</i></h2>
+  <div class="bento grid">
+    <div class="tile wide tall" style="--fill:var(--gold)"><h2>Humanizer<br><i>1.0</i></h2><canvas data-picture="hill" aria-hidden="true"></canvas></div>
+    <div class="tile" style="--fill:var(--ink);--on:#C9CDD1"><b style="color:var(--gold)">85%</b><span>pedal match on unseen pieces</span></div>
+    <div class="tile tall" style="--fill:var(--mist)"><canvas data-picture="floors" aria-hidden="true"></canvas></div>
+    <div class="tile" style="--fill:var(--red)"><b>−91%</b><span>stray rolled chords, against the version before</span></div>
+    <div class="tile" style="--fill:#FFF"><canvas data-picture="staff" aria-hidden="true"></canvas></div>
+    <div class="tile" style="--fill:#FFF"><canvas data-picture="pedals" aria-hidden="true"></canvas></div>
+    <div class="tile" style="--fill:var(--blue);--on:#FFF"><b>23</b><span>broken scores mended</span></div>
+    <div class="tile" style="--fill:var(--gold)"><b>34M</b><span>notes learned</span></div>
+    <div class="tile wide" style="--fill:var(--blue);--on:#FFF"><h3>Every take<br>is <i>different.</i></h3><canvas data-picture="takes" aria-hidden="true"></canvas></div>
+    <div class="tile wide" style="--fill:#FFF"><h3>It <i>breathes.</i></h3><canvas data-picture="breath" aria-hidden="true"></canvas></div>
+    <div class="tile" style="--fill:var(--ink);--on:#C9CDD1"><b style="color:#FFF">16,762</b><span>performances studied</span></div>
+    <div class="tile" style="--fill:var(--mist)"><canvas data-picture="square" aria-hidden="true"></canvas></div>
+  </div>
+</section>
+
+<section class="use grid">
+  <h2>MusicXML in, MIDI <i>out.</i></h2>
+  <div>
+    <pre tabindex="0"><code>python tools/humanize-piano.py \
+  models/phrases.pt models/notes.pt \
+  score.musicxml out.mid</code></pre>
+    <p class="soft">The code is open to read. The trained models are not in the repository: the README explains how to train them.</p>
+    <a class="link" href="https://github.com/microbians/humanizer">See the code on GitHub</a>
+  </div>
+</section>
+</main>
+
+<footer><span>Humanizer 1.0</span><a href="https://github.com/microbians/humanizer#train">Datasets and licences</a></footer>
+</body>
+</html>

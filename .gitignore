@@ -1,0 +1,12 @@
+.claude/
+.DS_Store
+Icon*
+__pycache__/
+*.pyc
+venv*/
+*.npz
+*.pt
+*.pkl
+*.mid
+*.wav
+*.aupreset
